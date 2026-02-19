@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anamnese Maite - Ficha Compacta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos de tela */
+        .section-card {
+            transition: all 0.2s ease;
+        }
+
+        /* Ajuste fino para inputs no ecrã */
+        input:focus, textarea:focus {
+            background-color: #fffafb;
+        }
+
+        /* AJUSTES CRÍTICOS PARA IMPRESSÃO EM PÁGINA ÚNICA */
+        @media print {
+            @page {
+                size: A4;
+                margin: 8mm 12mm;
+            }
+            
+            body {
+                background-color: white !important;
+                color: black !important;
+                font-size: 8.5pt !important;
+                line-height: 1.1 !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .section-card {
+                box-shadow: none !important;
+                border: 1px solid #fbcfe8 !important;
+                margin-bottom: 6px !important;
+                padding: 8px 12px !important;
+                break-inside: avoid;
+                border-radius: 8px !important;
+            }
+
+            h2 {
+                font-size: 9.5pt !important;
+                color: #db2777 !important;
+                margin-bottom: 4px !important;
+                padding-bottom: 2px !important;
+                border-bottom: 1px solid #fdf2f8 !important;
+            }
+
+            label {
+                font-size: 7pt !important;
+                color: #64748b !important;
+                margin-bottom: 0 !important;
+                font-weight: bold;
+            }
+
+            input, textarea {
+                border: none !important;
+                border-bottom: 1px solid #fce7f3 !important;
+                background-color: transparent !important;
+                padding: 1px 0 !important;
+                font-size: 9pt !important;
+                min-height: auto !important;
+                width: 100%;
+            }
+
+            textarea {
+                height: auto !important;
+                min-height: 30px !important;
+                resize: none;
+            }
+            
+            .hpma-area { min-height: 45px !important; }
+
+            .grid {
+                display: grid !important;
+                gap: 8px !important;
+            }
+            
+            .print-grid-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
+            .print-grid-3 {
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            }
+
+            .print-footer {
+                margin-top: 10px !important;
+                padding-bottom: 0 !important;
+                border-top: 1px solid #fce7f3;
+                padding-top: 5px;
+            }
+        }
+
+        #printNotice {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="bg-[#fff1f2] min-h-screen text-slate-800 font-sans">
+
+    <!-- Aviso de PDF -->
+    <div id="printNotice" class="bg-white border-l-4 border-rose-500 p-4 shadow-2xl rounded-lg max-w-sm animate-bounce no-print">
+        <div class="flex items-start">
+            <div class="flex-shrink-0">
+                <svg class="h-6 w-6 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm font-bold text-gray-800">Dica para exportar PDF:</p>
+                <p class="text-xs text-gray-600 mt-1">Na janela que se abrirá, altere o "Destino" para <b>"Salvar como PDF"</b>.</p>
+                <button onclick="document.getElementById('printNotice').style.display='none'" class="mt-2 text-[10px] text-rose-500 font-bold uppercase">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header fixo na tela -->
+    <header class="bg-rose-400 text-white p-4 shadow-md no-print sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-lg font-bold flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Anamnese Maite
+            </h1>
+            <div class="flex gap-2">
+                <button onclick="handlePrint()" class="bg-white text-rose-500 hover:bg-rose-50 text-xs font-bold py-2 px-4 rounded-lg transition border border-rose-100 shadow-sm flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Gerar PDF / Imprimir
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cabeçalho de Impressão -->
+    <div class="hidden print-only text-center border-b-2 border-rose-100 pb-2 mb-4">
+        <h1 class="text-xl font-bold uppercase text-rose-600">Ficha de Anamnese Clínica</h1>
+        <p class="text-[9pt] italic text-rose-400 mt-1">Data de Atendimento: <span class="current-date"></span></p>
+    </div>
+
+    <main class="container mx-auto p-4 md:p-6 max-w-5xl">
+        <form id="anamneseForm" class="space-y-4">
+            
+            <!-- 1. Identificação -->
+            <section class="section-card bg-white p-5 rounded-2xl shadow-sm border border-rose-100">
+                <h2 class="text-rose-500 font-bold border-b border-rose-50 pb-1 mb-3 uppercase text-[10pt] flex items-center">
+                    <span class="bg-rose-100 text-rose-600 rounded-full w-5 h-5 flex items-center justify-center text-[10px] mr-2">1</span>
+                    Identificação
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 print-grid-3 gap-4">
+                    <div class="md:col-span-1 print:col-span-1">
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Nome Completo</label>
+                        <input type="text" id="pacienteNome" name="nome" class="w-full border-b border-rose-50 outline-none focus:border-rose-300 py-1 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Idade</label>
+                        <input type="text" name="idade" class="w-full border-b border-rose-50 outline-none py-1 focus:border-rose-300 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Sexo</label>
+                        <input type="text" name="sexo" class="w-full border-b border-rose-50 outline-none py-1 focus:border-rose-300 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Estado Civil</label>
+                        <input type="text" name="estado_civil" class="w-full border-b border-rose-50 outline-none py-1 focus:border-rose-300 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Profissão</label>
+                        <input type="text" name="profissao" class="w-full border-b border-rose-50 outline-none py-1 focus:border-rose-300 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Religião</label>
+                        <input type="text" name="religiao" class="w-full border-b border-rose-50 outline-none py-1 focus:border-rose-300 transition-colors">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Queixa e HPMA -->
+            <section class="section-card bg-white p-5 rounded-2xl shadow-sm border border-rose-100">
+                <h2 class="text-rose-500 font-bold border-b border-rose-50 pb-1 mb-3 uppercase text-[10pt] flex items-center">
+                    <span class="bg-rose-100 text-rose-600 rounded-full w-5 h-5 flex items-center justify-center text-[10px] mr-2">2</span>
+                    Queixa Principal e HPMA
+                </h2>
+                <div class="grid grid-cols-1 gap-3">
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Queixa Principal</label>
+                        <textarea name="queixa" rows="1" class="w-full border border-rose-50 rounded-xl p-2 text-sm focus:border-rose-200 outline-none transition-all"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">História da Moléstia Atual (HPMA)</label>
+                        <textarea name="hpma" rows="3" class="w-full border border-rose-50 rounded-xl p-2 text-sm hpma-area focus:border-rose-200 outline-none transition-all"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3 e 4. Lado a Lado -->
+            <div class="grid grid-cols-1 md:grid-cols-2 print-grid-2 gap-4">
+                <section class="section-card bg-white p-5 rounded-2xl shadow-sm border border-rose-100">
+                    <h2 class="text-rose-500 font-bold border-b border-rose-50 pb-1 mb-3 uppercase text-[10pt] flex items-center">
+                        <span class="bg-rose-100 text-rose-600 rounded-full w-5 h-5 flex items-center justify-center text-[10px] mr-2">3</span>
+                        Medicação e Risco
+                    </h2>
+                    <div id="medicationRows" class="space-y-2 mb-3">
+                        <div class="grid grid-cols-3 gap-1">
+                            <input type="text" name="med_f[]" placeholder="Fármaco" class="text-[10px] border border-rose-50 p-1 rounded focus:border-rose-200 outline-none">
+                            <input type="text" name="med_d[]" placeholder="Dose" class="text-[10px] border border-rose-50 p-1 rounded focus:border-rose-200 outline-none">
+                            <input type="text" name="med_h[]" placeholder="Hora" class="text-[10px] border border-rose-50 p-1 rounded focus:border-rose-200 outline-none">
+                        </div>
+                    </div>
+                    <button type="button" onclick="addMed()" class="no-print text-rose-400 text-[10px] font-bold hover:text-rose-600 flex items-center">
+                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Adicionar Linha
+                    </button>
+                    
+                    <div class="mt-4 pt-3 border-t border-rose-50">
+                        <div class="flex gap-4 mb-2">
+                            <label class="flex items-center text-[10px] font-bold uppercase text-rose-400 cursor-pointer"><input type="checkbox" name="risco_suicida" class="mr-1.5 accent-rose-400 w-4 h-4"> Ideação Suicida</label>
+                            <label class="flex items-center text-[10px] font-bold uppercase text-rose-400 cursor-pointer"><input type="checkbox" name="risco_substancia" class="mr-1.5 accent-rose-400 w-4 h-4"> Abuso Subst.</label>
+                        </div>
+                        <textarea name="obs_risco" placeholder="Notas sobre riscos observados..." class="w-full border border-rose-50 rounded p-2 text-[10px] h-12 focus:border-rose-200 outline-none"></textarea>
+                    </div>
+                </section>
+
+                <section class="section-card bg-white p-5 rounded-2xl shadow-sm border border-rose-100">
+                    <h2 class="text-rose-500 font-bold border-b border-rose-50 pb-1 mb-3 uppercase text-[10pt] flex items-center">
+                        <span class="bg-rose-100 text-rose-600 rounded-full w-5 h-5 flex items-center justify-center text-[10px] mr-2">4</span>
+                        Histórico de Vida
+                    </h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-rose-300 uppercase">Escolar / Laboral</label>
+                            <textarea name="hist_esc" class="w-full border border-rose-50 rounded p-2 text-[10px] h-14 focus:border-rose-200 outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-rose-300 uppercase">Familiar / Social</label>
+                            <textarea name="hist_fam" class="w-full border border-rose-50 rounded p-2 text-[10px] h-14 focus:border-rose-200 outline-none"></textarea>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 5. EEM -->
+            <section class="section-card bg-white p-5 rounded-2xl shadow-sm border border-rose-100">
+                <h2 class="text-rose-500 font-bold border-b border-rose-50 pb-1 mb-3 uppercase text-[10pt] flex items-center">
+                    <span class="bg-rose-100 text-rose-600 rounded-full w-5 h-5 flex items-center justify-center text-[10px] mr-2">5</span>
+                    Exame do Estado Mental (EEM)
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 print-grid-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] text-rose-300 font-semibold mb-1">Aparência, Atitude, Consciência, Atenção</label>
+                        <textarea name="eem_1" class="w-full border border-rose-50 rounded p-2 text-[10px] h-16 focus:border-rose-200 outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-rose-300 font-semibold mb-1">Humor, Afeto, Pensamento, Linguagem</label>
+                        <textarea name="eem_2" class="w-full border border-rose-50 rounded p-2 text-[10px] h-16 focus:border-rose-200 outline-none"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. Síntese -->
+            <section class="section-card bg-white p-5 rounded-2xl shadow-sm border border-rose-100">
+                <h2 class="text-rose-500 font-bold border-b border-rose-50 pb-1 mb-3 uppercase text-[10pt] flex items-center">
+                    <span class="bg-rose-100 text-rose-600 rounded-full w-5 h-5 flex items-center justify-center text-[10px] mr-2">6</span>
+                    Síntese e Plano Terapêutico
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 print-grid-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Hipótese Diagnóstica</label>
+                        <textarea name="hipotese" class="w-full border border-rose-50 rounded p-2 text-[10px] h-20 focus:border-rose-200 outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-rose-300 uppercase">Plano Terapêutico</label>
+                        <textarea name="plano" class="w-full border border-rose-50 rounded p-2 text-[10px] h-20 focus:border-rose-200 outline-none"></textarea>
+                    </div>
+                </div>
+            </section>
+
+        </form>
+    </main>
+
+    <!-- Rodapé de Assinatura -->
+    <div class="hidden print-only print-footer px-12 pb-8">
+        <div class="flex justify-between items-end">
+            <div class="border-t-2 border-rose-200 w-64 text-center pt-2">
+                <p class="text-[9pt] font-bold text-rose-600">Assinatura do Profissional</p>
+                <p class="text-[7pt] text-rose-300">Carimbo / Registro Profissional</p>
+            </div>
+            <div class="text-[8pt] text-rose-300 italic flex items-center">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path></svg>
+                Documento Clínico Confidencial
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function addMed() {
+            const container = document.getElementById('medicationRows');
+            const div = document.createElement('div');
+            div.className = "grid grid-cols-3 gap-1 animate-in slide-in-from-top-1 duration-300";
+            div.innerHTML = `
+                <input type="text" name="med_f[]" placeholder="Fármaco" class="text-[10px] border border-rose-50 p-1 rounded focus:border-rose-200 outline-none">
+                <input type="text" name="med_d[]" placeholder="Dose" class="text-[10px] border border-rose-50 p-1 rounded focus:border-rose-200 outline-none">
+                <input type="text" name="med_h[]" placeholder="Hora" class="text-[10px] border border-rose-50 p-1 rounded focus:border-rose-200 outline-none">
+            `;
+            container.appendChild(div);
+        }
+
+        function handlePrint() {
+            const notice = document.getElementById('printNotice');
+            notice.style.display = 'block';
+            setTimeout(() => {
+                window.print();
+            }, 500);
+        }
+
+        window.onload = () => {
+            const now = new Date().toLocaleDateString('pt-BR');
+            document.querySelectorAll('.current-date').forEach(el => el.innerText = now);
+        }
+    </script>
+</body>
+</html>
